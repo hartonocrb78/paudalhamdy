@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permainan Anak</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse-soft {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .game-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .emoji {
+            font-size: 4rem;
+            animation: bounce-gentle 2s ease-in-out infinite;
+        }
+        
+        .score-badge {
+            animation: pulse-soft 2s ease-in-out infinite;
+        }
+
+        .header-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            border-radius: 20px;
+        }
+
+        /* Fireworks Container */
+        #fireworks-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Firework Particle */
+        .firework {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: explode 1s ease-out forwards;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Sparkle effect */
+        .sparkle {
+            position: absolute;
+            font-size: 24px;
+            animation: sparkle-fall 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes sparkle-fall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateY(50px) rotate(180deg) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(200px) rotate(360deg) scale(0);
+                opacity: 0;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full"><!-- Fireworks Container -->
+  <div id="fireworks-container"></div>
+  <div id="app-container" class="w-full h-full overflow-auto"><!-- Header -->
+   <header class="text-center py-12 px-6">
+    <div class="score-badge inline-block mb-6"><img src="https://i.ibb.co.com/bRM5GvxW/Rumbel-Al-Hamdy.jpg" alt="Logo Permainan" class="header-logo mx-auto" onerror="this.src=''; this.alt='Logo'; this.style.display='none';">
+    </div>
+    <h1 id="main-title" class="text-5xl font-bold mb-4">Bermain &amp; Belajar</h1>
+    <p id="subtitle" class="text-2xl">Pilih permainan favoritmu!</p>
+   </header><!-- Games Grid -->
+   <main class="max-w-7xl mx-auto px-6 pb-16">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"><!-- Game 1: Tebak Warna -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game1-card">
+      <div class="emoji mb-3" style="font-size: 3rem;">
+       🎨
+      </div>
+      <h2 id="game1-title" class="text-2xl font-bold mb-3">Tebak Warna</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game1-btn"> Main Yuk! </button>
+      <div id="game1-area" class="mt-4 hidden">
+       <div id="color-box" class="w-full h-24 rounded-2xl mb-3"></div>
+       <div class="grid grid-cols-2 gap-2"><button class="color-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-color="red">Merah 🔴</button> <button class="color-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-color="blue">Biru 🔵</button> <button class="color-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-color="green">Hijau 🟢</button> <button class="color-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-color="yellow">Kuning 🟡</button>
+       </div>
+       <div id="color-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 2: Hitung Angka -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game2-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.1s;">
+       🔢
+      </div>
+      <h2 id="game2-title" class="text-2xl font-bold mb-3">Hitung Angka</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game2-btn"> Main Yuk! </button>
+      <div id="game2-area" class="mt-4 hidden">
+       <div id="number-display" class="text-4xl mb-4">
+        ⭐⭐⭐
+       </div>
+       <p class="text-sm mb-3">Berapa banyak bintang?</p>
+       <div class="grid grid-cols-3 gap-2"><button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="1">1</button> <button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="2">2</button> <button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="3">3</button> <button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="4">4</button> <button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="5">5</button> <button class="number-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-number="6">6</button>
+       </div>
+       <div id="number-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 3: Cari Pasangan -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game3-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.2s;">
+       🧩
+      </div>
+      <h2 id="game3-title" class="text-2xl font-bold mb-3">Cari Pasangan</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game3-btn"> Main Yuk! </button>
+      <div id="game3-area" class="mt-4 hidden">
+       <div id="memory-grid" class="grid grid-cols-3 gap-2 mb-3"></div>
+       <div id="memory-result" class="text-lg font-bold h-6"></div><button id="reset-memory" class="mt-3 px-4 py-2 rounded-xl text-sm font-bold transition-all hidden w-full">Main Lagi</button>
+      </div>
+     </div><!-- Game 4: Bentuk Geometri -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game4-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.3s;">
+       ⭐
+      </div>
+      <h2 id="game4-title" class="text-2xl font-bold mb-3">Tebak Bentuk</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game4-btn"> Main Yuk! </button>
+      <div id="game4-area" class="mt-4 hidden">
+       <div id="shape-display" class="w-full h-24 mb-3 flex items-center justify-center"></div>
+       <div class="grid grid-cols-2 gap-2"><button class="shape-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-shape="circle">Bulat ⭕</button> <button class="shape-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-shape="square">Kotak 🟦</button> <button class="shape-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-shape="triangle">Segitiga 🔺</button> <button class="shape-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-shape="star">Bintang ⭐</button>
+       </div>
+       <div id="shape-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 5: Tebak Hewan -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game5-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.4s;">
+       🐾
+      </div>
+      <h2 id="game5-title" class="text-2xl font-bold mb-3">Tebak Hewan</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game5-btn"> Main Yuk! </button>
+      <div id="game5-area" class="mt-4 hidden">
+       <div id="animal-hint" class="text-xl mb-3 h-10"></div>
+       <div class="grid grid-cols-2 gap-2"><button class="animal-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-animal="dog">🐶 Anjing</button> <button class="animal-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-animal="cat">🐱 Kucing</button> <button class="animal-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-animal="cow">🐮 Sapi</button> <button class="animal-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-animal="duck">🦆 Bebek</button>
+       </div>
+       <div id="animal-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 6: Susun Angka -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game6-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.5s;">
+       🎯
+      </div>
+      <h2 id="game6-title" class="text-2xl font-bold mb-3">Susun Angka</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game6-btn"> Main Yuk! </button>
+      <div id="game6-area" class="mt-4 hidden">
+       <div id="puzzle-grid" class="grid grid-cols-3 gap-2 mb-3"></div>
+       <div id="puzzle-result" class="text-lg font-bold h-6"></div><button id="reset-puzzle" class="mt-3 px-4 py-2 rounded-xl text-sm font-bold transition-all w-full">Acak Lagi</button>
+      </div>
+     </div><!-- Game 7: Tangkap Bola -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game7-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.6s;">
+       🎪
+      </div>
+      <h2 id="game7-title" class="text-2xl font-bold mb-3">Tangkap Bola</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game7-btn"> Main Yuk! </button>
+      <div id="game7-area" class="mt-4 hidden">
+       <div class="text-lg mb-2">
+        Skor: <span id="catch-score" class="font-bold">0</span>
+       </div>
+       <div id="catch-area" class="relative w-full h-48 rounded-2xl overflow-hidden mb-3" style="background: linear-gradient(to bottom, #87CEEB, #98D8C8);"></div><button id="reset-catch" class="px-4 py-2 rounded-xl text-sm font-bold transition-all w-full">Main Lagi</button>
+      </div>
+     </div><!-- Game 8: Besar Kecil -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game8-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.7s;">
+       📏
+      </div>
+      <h2 id="game8-title" class="text-2xl font-bold mb-3">Besar Kecil</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game8-btn"> Main Yuk! </button>
+      <div id="game8-area" class="mt-4 hidden">
+       <div class="flex justify-around items-end mb-4 h-24">
+        <div id="size-item1" class="transition-all"></div>
+        <div id="size-item2" class="transition-all"></div>
+       </div>
+       <p class="text-sm mb-3">Mana yang lebih besar?</p>
+       <div class="grid grid-cols-2 gap-2"><button class="size-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-choice="left">Kiri ⬅️</button> <button class="size-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-choice="right">Kanan ➡️</button>
+       </div>
+       <div id="size-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 9: Ingat Urutan -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game9-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.8s;">
+       🌈
+      </div>
+      <h2 id="game9-title" class="text-2xl font-bold mb-3">Ingat Urutan</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game9-btn"> Main Yuk! </button>
+      <div id="game9-area" class="mt-4 hidden">
+       <div id="sequence-display" class="flex justify-center gap-1 mb-3 h-12"></div>
+       <p class="text-xs mb-3">Lihat dan ingat urutannya!</p>
+       <div id="sequence-input" class="grid grid-cols-4 gap-1 mb-3"></div>
+       <div id="sequence-result" class="text-lg font-bold h-6"></div><button id="start-sequence" class="mt-3 px-4 py-2 rounded-xl text-sm font-bold transition-all w-full">Mulai</button>
+      </div>
+     </div><!-- Game 10: Tebak Suara -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game10-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 0.9s;">
+       🎵
+      </div>
+      <h2 id="game10-title" class="text-2xl font-bold mb-3">Tebak Suara</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game10-btn"> Main Yuk! </button>
+      <div id="game10-area" class="mt-4 hidden">
+       <div id="sound-visual" class="text-4xl mb-4 h-16"></div>
+       <p class="text-sm mb-3">Suara apa ini?</p>
+       <div class="grid grid-cols-2 gap-2"><button class="sound-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-sound="drum">🥁 Drum</button> <button class="sound-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-sound="bell">🔔 Lonceng</button> <button class="sound-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-sound="guitar">🎸 Gitar</button> <button class="sound-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-sound="piano">🎹 Piano</button>
+       </div>
+       <div id="sound-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 11: Main Dadu -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game11-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1s;">
+       🎲
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Main Dadu</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game11-btn"> Main Yuk! </button>
+      <div id="game11-area" class="mt-4 hidden">
+       <div id="dice-display" class="text-6xl mb-4">
+        🎲
+       </div><button id="roll-dice" class="px-6 py-3 rounded-xl text-lg font-bold transition-all w-full mb-3">Lempar Dadu!</button>
+       <div id="dice-result" class="text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 12: Hitung Buah -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game12-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.1s;">
+       🍎
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Hitung Buah</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game12-btn"> Main Yuk! </button>
+      <div id="game12-area" class="mt-4 hidden">
+       <div id="fruit-display" class="text-4xl mb-4">
+        🍎🍎🍎
+       </div>
+       <p class="text-sm mb-3">Berapa buahnya?</p>
+       <div class="grid grid-cols-3 gap-2"><button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="1">1</button> <button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="2">2</button> <button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="3">3</button> <button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="4">4</button> <button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="5">5</button> <button class="fruit-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-count="6">6</button>
+       </div>
+       <div id="fruit-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 13: Balapan Mobil -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game13-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.2s;">
+       ���
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Balapan Mobil</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game13-btn"> Main Yuk! </button>
+      <div id="game13-area" class="mt-4 hidden">
+       <div id="race-track" class="relative w-full h-32 rounded-2xl mb-3" style="background: linear-gradient(to right, #90EE90, #FFD700);">
+        <div id="car" class="absolute text-4xl" style="left: 0; top: 50%; transform: translateY(-50%);">
+         🚗
+        </div>
+       </div><button id="race-go" class="px-6 py-3 rounded-xl text-lg font-bold transition-all w-full mb-2">Go! Go! Go!</button>
+       <div id="race-result" class="text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 14: Warnai Gambar -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game14-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.3s;">
+       🎨
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Warnai Gambar</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game14-btn"> Main Yuk! </button>
+      <div id="game14-area" class="mt-4 hidden">
+       <div id="coloring-canvas" class="grid grid-cols-4 gap-2 mb-3"></div>
+       <div class="grid grid-cols-4 gap-2"><button class="paint-color w-full h-10 rounded-lg" style="background: #FF6B6B;" data-color="#FF6B6B"></button> <button class="paint-color w-full h-10 rounded-lg" style="background: #4ECDC4;" data-color="#4ECDC4"></button> <button class="paint-color w-full h-10 rounded-lg" style="background: #FFD93D;" data-color="#FFD93D"></button> <button class="paint-color w-full h-10 rounded-lg" style="background: #95E1D3;" data-color="#95E1D3"></button>
+       </div>
+      </div>
+     </div><!-- Game 15: Kenali Huruf -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game15-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.4s;">
+       🔤
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Kenali Huruf</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game15-btn"> Main Yuk! </button>
+      <div id="game15-area" class="mt-4 hidden">
+       <div id="letter-display" class="text-6xl font-bold mb-4">
+        A
+       </div>
+       <div class="grid grid-cols-3 gap-2"><button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="A">A</button> <button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="B">B</button> <button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="C">C</button> <button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="D">D</button> <button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="E">E</button> <button class="letter-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-letter="F">F</button>
+       </div>
+       <div id="letter-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 16: Jam Berapa -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game16-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.5s;">
+       ⏰
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Jam Berapa</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game16-btn"> Main Yuk! </button>
+      <div id="game16-area" class="mt-4 hidden">
+       <div id="clock-display" class="text-6xl mb-4">
+        🕐
+       </div>
+       <p class="text-sm mb-3">Jam berapa ini?</p>
+       <div class="grid grid-cols-3 gap-2"><button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="1">1:00</button> <button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="3">3:00</button> <button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="6">6:00</button> <button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="9">9:00</button> <button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="12">12:00</button> <button class="time-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-time="6">6:30</button>
+       </div>
+       <div id="time-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 17: Tambah Angka -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game17-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.6s;">
+       🧮
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Tambah Angka</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game17-btn"> Main Yuk! </button>
+      <div id="game17-area" class="mt-4 hidden">
+       <div id="math-question" class="text-4xl font-bold mb-4">
+        2 + 3 = ?
+       </div>
+       <div class="grid grid-cols-3 gap-2"><button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="1">1</button> <button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="2">2</button> <button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="3">3</button> <button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="4">4</button> <button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="5">5</button> <button class="math-choice px-4 py-2 rounded-xl text-lg font-bold transition-all" data-answer="6">6</button>
+       </div>
+       <div id="math-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 18: Tebak Ekspresi -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game18-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.7s;">
+       🎭
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Tebak Ekspresi</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game18-btn"> Main Yuk! </button>
+      <div id="game18-area" class="mt-4 hidden">
+       <div id="emotion-display" class="text-6xl mb-4">
+        😊
+       </div>
+       <div class="grid grid-cols-2 gap-2"><button class="emotion-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-emotion="happy">Senang 😊</button> <button class="emotion-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-emotion="sad">Sedih 😢</button> <button class="emotion-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-emotion="angry">Marah 😠</button> <button class="emotion-choice px-4 py-2 rounded-xl text-sm font-bold transition-all" data-emotion="surprised">Kaget 😲</button>
+       </div>
+       <div id="emotion-result" class="mt-3 text-lg font-bold h-6"></div>
+      </div>
+     </div><!-- Game 19: Tangkap Bintang -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game19-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.8s;">
+       🌟
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Tangkap Bintang</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game19-btn"> Main Yuk! </button>
+      <div id="game19-area" class="mt-4 hidden">
+       <div class="text-lg mb-2">
+        Bintang: <span id="star-score" class="font-bold">0</span>
+       </div>
+       <div id="star-area" class="relative w-full h-48 rounded-2xl overflow-hidden mb-3" style="background: linear-gradient(to bottom, #1a1a2e, #16213e);"></div><button id="reset-stars" class="px-4 py-2 rounded-xl text-sm font-bold transition-all w-full">Main Lagi</button>
+      </div>
+     </div><!-- Game 20: Roda Keberuntungan -->
+     <div class="game-card rounded-3xl p-6 text-center shadow-lg" id="game20-card">
+      <div class="emoji mb-3" style="font-size: 3rem; animation-delay: 1.9s;">
+       🎪
+      </div>
+      <h2 class="text-2xl font-bold mb-3">Roda Keberuntungan</h2><button class="game-button px-6 py-3 rounded-full text-lg font-bold transition-all w-full" id="game20-btn"> Main Yuk! </button>
+      <div id="game20-area" class="mt-4 hidden">
+       <div id="wheel-display" class="text-6xl mb-4">
+        🎯
+       </div><button id="spin-wheel" class="px-6 py-3 rounded-xl text-lg font-bold transition-all w-full mb-3">Putar Roda!</button>
+       <div id="wheel-result" class="text-lg font-bold h-6"></div>
+      </div>
+     </div>
+    </div>
+   </main>
+  </div>
+  <script>
+        const defaultConfig = {
+            background_color: "#FFF5E6",
+            card_background: "#FFFFFF",
+            primary_action: "#FF6B9D",
+            secondary_action: "#4ECDC4",
+            text_color: "#2C3E50",
+            font_family: "Comic Sans MS",
+            font_size: 16,
+            main_title: "Bermain & Belajar",
+            subtitle: "Pilih permainan favoritmu!",
+            game1_title: "Tebak Warna",
+            game2_title: "Hitung Angka",
+            game3_title: "Cari Pasangan"
+        };
+
+        const config = {};
+        Object.assign(config, defaultConfig);
+
+        // Sound Functions
+        function playCorrectSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.3);
+        }
+
+        function playWrongSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = 200;
+            oscillator.type = 'sawtooth';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        // Fireworks Function
+        function createFireworks() {
+            const container = document.getElementById('fireworks-container');
+            const colors = ['#FF6B9D', '#4ECDC4', '#FFD93D', '#FF6B6B', '#51CF66', '#A78BFA'];
+            
+            // Create multiple firework bursts
+            for (let burst = 0; burst < 3; burst++) {
+                setTimeout(() => {
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * (window.innerHeight * 0.6);
+                    
+                    // Create particles for each burst
+                    for (let i = 0; i < 30; i++) {
+                        const particle = document.createElement('div');
+                        particle.className = 'firework';
+                        particle.style.left = x + 'px';
+                        particle.style.top = y + 'px';
+                        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        
+                        const angle = (Math.PI * 2 * i) / 30;
+                        const velocity = 50 + Math.random() * 100;
+                        const tx = Math.cos(angle) * velocity;
+                        const ty = Math.sin(angle) * velocity;
+                        
+                        particle.style.setProperty('--tx', tx + 'px');
+                        particle.style.setProperty('--ty', ty + 'px');
+                        
+                        container.appendChild(particle);
+                        
+                        setTimeout(() => particle.remove(), 1000);
+                    }
+                    
+                    // Add sparkles
+                    for (let i = 0; i < 10; i++) {
+                        setTimeout(() => {
+                            const sparkle = document.createElement('div');
+                            sparkle.className = 'sparkle';
+                            sparkle.textContent = ['✨', '⭐', '💫', '🌟'][Math.floor(Math.random() * 4)];
+                            sparkle.style.left = (x + (Math.random() - 0.5) * 100) + 'px';
+                            sparkle.style.top = (y + (Math.random() - 0.5) * 50) + 'px';
+                            container.appendChild(sparkle);
+                            setTimeout(() => sparkle.remove(), 1500);
+                        }, i * 50);
+                    }
+                }, burst * 300);
+            }
+        }
+
+        // Game States
+        let currentColor = '';
+        let currentNumber = 0;
+        let memoryCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let selectedPaintColor = '#FF6B6B';
+
+        async function onConfigChange(config) {
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const cardBg = config.card_background || defaultConfig.card_background;
+            const primaryColor = config.primary_action || defaultConfig.primary_action;
+            const secondaryColor = config.secondary_action || defaultConfig.secondary_action;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+
+            document.getElementById('app-container').style.background = bgColor;
+            document.getElementById('app-container').style.color = textColor;
+            
+            document.querySelectorAll('.game-card').forEach(card => {
+                card.style.background = cardBg;
+            });
+
+            document.querySelectorAll('.game-button').forEach(btn => {
+                btn.style.background = primaryColor;
+                btn.style.color = '#FFFFFF';
+            });
+
+            document.querySelectorAll('.color-choice, .number-choice, .shape-choice, .animal-choice, .size-choice, .sound-choice, .fruit-choice, .letter-choice, .time-choice, .math-choice, .emotion-choice').forEach(btn => {
+                btn.style.background = secondaryColor;
+                btn.style.color = '#FFFFFF';
+            });
+
+            const fontStack = `${fontFamily}, Comic Sans MS, cursive, sans-serif`;
+            document.getElementById('main-title').style.fontFamily = fontStack;
+            document.getElementById('subtitle').style.fontFamily = fontStack;
+            document.getElementById('game1-title').style.fontFamily = fontStack;
+            document.getElementById('game2-title').style.fontFamily = fontStack;
+            document.getElementById('game3-title').style.fontFamily = fontStack;
+
+            document.getElementById('main-title').style.fontSize = `${fontSize * 3.125}px`;
+            document.getElementById('subtitle').style.fontSize = `${fontSize * 1.5}px`;
+            document.querySelectorAll('h2').forEach(h2 => {
+                h2.style.fontSize = `${fontSize * 1.25}px`;
+            });
+
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+            document.getElementById('game1-title').textContent = config.game1_title || defaultConfig.game1_title;
+            document.getElementById('game2-title').textContent = config.game2_title || defaultConfig.game2_title;
+            document.getElementById('game3-title').textContent = config.game3_title || defaultConfig.game3_title;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.card_background || defaultConfig.card_background,
+                        set: (value) => {
+                            config.card_background = value;
+                            window.elementSdk.setConfig({ card_background: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.primary_action || defaultConfig.primary_action,
+                        set: (value) => {
+                            config.primary_action = value;
+                            window.elementSdk.setConfig({ primary_action: value });
+                        }
+                    },
+                    {
+                        get: () => config.secondary_action || defaultConfig.secondary_action,
+                        set: (value) => {
+                            config.secondary_action = value;
+                            window.elementSdk.setConfig({ secondary_action: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => config.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => config.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["main_title", config.main_title || defaultConfig.main_title],
+                ["subtitle", config.subtitle || defaultConfig.subtitle],
+                ["game1_title", config.game1_title || defaultConfig.game1_title],
+                ["game2_title", config.game2_title || defaultConfig.game2_title],
+                ["game3_title", config.game3_title || defaultConfig.game3_title]
+            ]);
+        }
+
+        // Game 1: Color Guessing
+        function startColorGame() {
+            const colors = ['red', 'blue', 'green', 'yellow'];
+            const colorMap = {'red': '#FF6B6B', 'blue': '#4A90E2', 'green': '#51CF66', 'yellow': '#FFD43B'};
+            currentColor = colors[Math.floor(Math.random() * colors.length)];
+            document.getElementById('color-box').style.background = colorMap[currentColor];
+            document.getElementById('color-result').textContent = '';
+        }
+
+        document.getElementById('game1-btn').addEventListener('click', () => {
+            document.getElementById('game1-area').classList.toggle('hidden');
+            if (!document.getElementById('game1-area').classList.contains('hidden')) startColorGame();
+        });
+
+        document.querySelectorAll('.color-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('color-result');
+                if (e.target.dataset.color === currentColor) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startColorGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 2: Number Counting
+        function startNumberGame() {
+            currentNumber = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('number-display').textContent = '⭐'.repeat(currentNumber);
+            document.getElementById('number-result').textContent = '';
+        }
+
+        document.getElementById('game2-btn').addEventListener('click', () => {
+            document.getElementById('game2-area').classList.toggle('hidden');
+            if (!document.getElementById('game2-area').classList.contains('hidden')) startNumberGame();
+        });
+
+        document.querySelectorAll('.number-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('number-result');
+                if (parseInt(e.target.dataset.number) === currentNumber) {
+                    resultEl.textContent = '🏆 Pintar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startNumberGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Hitung lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 3: Memory
+        function startMemoryGame() {
+            const emojis = ['🐶', '🐱', '🐰'];
+            memoryCards = [...emojis, ...emojis].sort(() => Math.random() - 0.5);
+            flippedCards = [];
+            matchedPairs = 0;
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = '';
+            memoryCards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'memory-card h-16 rounded-xl flex items-center justify-center text-3xl font-bold cursor-pointer transition-all';
+                card.style.background = config.secondary_action || defaultConfig.secondary_action;
+                card.dataset.index = index;
+                card.dataset.emoji = emoji;
+                card.textContent = '❓';
+                card.addEventListener('click', flipCard);
+                grid.appendChild(card);
+            });
+            document.getElementById('memory-result').textContent = '';
+            document.getElementById('reset-memory').classList.add('hidden');
+        }
+
+        function flipCard(e) {
+            const card = e.target;
+            if (flippedCards.length >= 2 || card.dataset.flipped === 'true') return;
+            card.textContent = card.dataset.emoji;
+            card.dataset.flipped = 'true';
+            flippedCards.push(card);
+            if (flippedCards.length === 2) setTimeout(checkMatch, 800);
+        }
+
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const resultEl = document.getElementById('memory-result');
+            if (card1.dataset.emoji === card2.dataset.emoji) {
+                matchedPairs++;
+                resultEl.textContent = '🏆 Cocok!';
+                resultEl.style.color = '#51CF66';
+                playCorrectSound();
+                createFireworks();
+                if (matchedPairs === 3) {
+                    setTimeout(() => {
+                        resultEl.textContent = '🏆 Menang!';
+                        document.getElementById('reset-memory').classList.remove('hidden');
+                    }, 500);
+                }
+            } else {
+                card1.textContent = '❓';
+                card2.textContent = '❓';
+                card1.dataset.flipped = 'false';
+                card2.dataset.flipped = 'false';
+                resultEl.textContent = '❌ Coba lagi!';
+                resultEl.style.color = '#FF6B6B';
+                playWrongSound();
+            }
+            flippedCards = [];
+        }
+
+        document.getElementById('game3-btn').addEventListener('click', () => {
+            document.getElementById('game3-area').classList.toggle('hidden');
+            if (!document.getElementById('game3-area').classList.contains('hidden')) startMemoryGame();
+        });
+        document.getElementById('reset-memory').addEventListener('click', startMemoryGame);
+
+        // Game 4: Shape Guessing
+        let currentShape = '';
+        function startShapeGame() {
+            const shapes = ['circle', 'square', 'triangle', 'star'];
+            currentShape = shapes[Math.floor(Math.random() * shapes.length)];
+            const shapeDisplay = document.getElementById('shape-display');
+            shapeDisplay.innerHTML = '';
+            const color = ['#FF6B9D', '#4ECDC4', '#FFD93D', '#6BCF7F'][Math.floor(Math.random() * 4)];
+            if (currentShape === 'circle') {
+                shapeDisplay.innerHTML = `<div style="width: 80px; height: 80px; border-radius: 50%; background: ${color};"></div>`;
+            } else if (currentShape === 'square') {
+                shapeDisplay.innerHTML = `<div style="width: 80px; height: 80px; background: ${color};"></div>`;
+            } else if (currentShape === 'triangle') {
+                shapeDisplay.innerHTML = `<div style="width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 80px solid ${color};"></div>`;
+            } else {
+                shapeDisplay.innerHTML = '<div style="font-size: 80px;">⭐</div>';
+            }
+            document.getElementById('shape-result').textContent = '';
+        }
+
+        document.getElementById('game4-btn').addEventListener('click', () => {
+            document.getElementById('game4-area').classList.toggle('hidden');
+            if (!document.getElementById('game4-area').classList.contains('hidden')) startShapeGame();
+        });
+
+        document.querySelectorAll('.shape-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('shape-result');
+                if (e.target.dataset.shape === currentShape) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startShapeGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 5: Animal Guessing
+        let currentAnimal = '';
+        function startAnimalGame() {
+            const animals = [
+                { name: 'dog', hint: 'Aku suka menggonggong!' },
+                { name: 'cat', hint: 'Aku suka minum susu!' },
+                { name: 'cow', hint: 'Aku beri susu segar!' },
+                { name: 'duck', hint: 'Aku suka berenang!' }
+            ];
+            const selected = animals[Math.floor(Math.random() * animals.length)];
+            currentAnimal = selected.name;
+            document.getElementById('animal-hint').textContent = selected.hint;
+            document.getElementById('animal-result').textContent = '';
+        }
+
+        document.getElementById('game5-btn').addEventListener('click', () => {
+            document.getElementById('game5-area').classList.toggle('hidden');
+            if (!document.getElementById('game5-area').classList.contains('hidden')) startAnimalGame();
+        });
+
+        document.querySelectorAll('.animal-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('animal-result');
+                if (e.target.dataset.animal === currentAnimal) {
+                    resultEl.textContent = '🏆 Hebat!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startAnimalGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 6: Number Puzzle
+        let puzzleNumbers = [];
+        let selectedPuzzleIndex = null;
+        function startPuzzleGame() {
+            puzzleNumbers = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            puzzleNumbers.sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('puzzle-grid');
+            grid.innerHTML = '';
+            puzzleNumbers.forEach((num, index) => {
+                const cell = document.createElement('div');
+                cell.className = 'puzzle-cell h-16 rounded-xl flex items-center justify-center text-2xl font-bold cursor-pointer transition-all';
+                cell.style.background = config.secondary_action || defaultConfig.secondary_action;
+                cell.style.color = '#FFFFFF';
+                cell.textContent = num;
+                cell.addEventListener('click', () => swapPuzzle(index));
+                grid.appendChild(cell);
+            });
+            document.getElementById('puzzle-result').textContent = '';
+        }
+
+        function swapPuzzle(index) {
+            if (selectedPuzzleIndex === null) {
+                selectedPuzzleIndex = index;
+                document.querySelectorAll('.puzzle-cell')[index].style.transform = 'scale(1.1)';
+            } else {
+                [puzzleNumbers[selectedPuzzleIndex], puzzleNumbers[index]] = [puzzleNumbers[index], puzzleNumbers[selectedPuzzleIndex]];
+                document.querySelectorAll('.puzzle-cell').forEach((cell, i) => {
+                    cell.textContent = puzzleNumbers[i];
+                    cell.style.transform = 'scale(1)';
+                });
+                selectedPuzzleIndex = null;
+                if (puzzleNumbers.every((num, i) => num === i + 1)) {
+                    document.getElementById('puzzle-result').textContent = '🏆 Berhasil!';
+                    document.getElementById('puzzle-result').style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                }
+            }
+        }
+
+        document.getElementById('game6-btn').addEventListener('click', () => {
+            document.getElementById('game6-area').classList.toggle('hidden');
+            if (!document.getElementById('game6-area').classList.contains('hidden')) startPuzzleGame();
+        });
+        document.getElementById('reset-puzzle').addEventListener('click', startPuzzleGame);
+
+        // Game 7: Catch Game
+        let catchScore = 0;
+        let catchInterval = null;
+        function startCatchGame() {
+            catchScore = 0;
+            document.getElementById('catch-score').textContent = catchScore;
+            document.getElementById('catch-area').innerHTML = '';
+            if (catchInterval) clearInterval(catchInterval);
+            catchInterval = setInterval(() => {
+                const ball = document.createElement('div');
+                ball.className = 'absolute text-3xl cursor-pointer';
+                ball.textContent = '⚽';
+                ball.style.left = Math.random() * 80 + '%';
+                ball.style.top = '-40px';
+                document.getElementById('catch-area').appendChild(ball);
+                ball.addEventListener('click', () => {
+                    catchScore++;
+                    document.getElementById('catch-score').textContent = catchScore;
+                    ball.textContent = '✨';
+                    setTimeout(() => ball.remove(), 200);
+                });
+                let pos = -40;
+                const fall = setInterval(() => {
+                    pos += 5;
+                    ball.style.top = pos + 'px';
+                    if (pos > 180) {
+                        clearInterval(fall);
+                        ball.remove();
+                    }
+                }, 50);
+            }, 1500);
+        }
+
+        document.getElementById('game7-btn').addEventListener('click', () => {
+            document.getElementById('game7-area').classList.toggle('hidden');
+            if (!document.getElementById('game7-area').classList.contains('hidden')) {
+                startCatchGame();
+            } else {
+                if (catchInterval) clearInterval(catchInterval);
+            }
+        });
+        document.getElementById('reset-catch').addEventListener('click', startCatchGame);
+
+        // Game 8: Size Comparison
+        let biggerSide = '';
+        function startSizeGame() {
+            const emojis = ['🎈', '🎁', '⭐', '🎨'];
+            const emoji = emojis[Math.floor(Math.random() * emojis.length)];
+            const size1 = Math.random() * 30 + 30;
+            const size2 = Math.random() * 30 + 30;
+            biggerSide = size1 > size2 ? 'left' : 'right';
+            document.getElementById('size-item1').textContent = emoji;
+            document.getElementById('size-item1').style.fontSize = size1 + 'px';
+            document.getElementById('size-item2').textContent = emoji;
+            document.getElementById('size-item2').style.fontSize = size2 + 'px';
+            document.getElementById('size-result').textContent = '';
+        }
+
+        document.getElementById('game8-btn').addEventListener('click', () => {
+            document.getElementById('game8-area').classList.toggle('hidden');
+            if (!document.getElementById('game8-area').classList.contains('hidden')) startSizeGame();
+        });
+
+        document.querySelectorAll('.size-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('size-result');
+                if (e.target.dataset.choice === biggerSide) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startSizeGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 9: Sequence
+        let colorSequence = [];
+        let userSequence = [];
+        let sequenceLevel = 3;
+        let isShowingSequence = false;
+        const sequenceColors = [
+            { color: '#FF6B9D', emoji: '🔴' },
+            { color: '#4ECDC4', emoji: '🔵' },
+            { color: '#FFD93D', emoji: '🟡' },
+            { color: '#6BCF7F', emoji: '🟢' }
+        ];
+
+        async function startSequenceGame() {
+            colorSequence = [];
+            userSequence = [];
+            for (let i = 0; i < sequenceLevel; i++) {
+                colorSequence.push(Math.floor(Math.random() * 4));
+            }
+            await showSequence();
+        }
+
+        async function showSequence() {
+            isShowingSequence = true;
+            const display = document.getElementById('sequence-display');
+            display.innerHTML = '';
+            document.getElementById('sequence-result').textContent = '';
+            for (let i = 0; i < colorSequence.length; i++) {
+                await new Promise(resolve => setTimeout(resolve, 600));
+                const box = document.createElement('div');
+                box.className = 'w-10 h-10 rounded-lg flex items-center justify-center text-xl';
+                box.style.background = sequenceColors[colorSequence[i]].color;
+                box.textContent = sequenceColors[colorSequence[i]].emoji;
+                display.appendChild(box);
+            }
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            display.innerHTML = '<p class="text-sm">Sekarang ulangi!</p>';
+            isShowingSequence = false;
+            setupSequenceInput();
+        }
+
+        function setupSequenceInput() {
+            const input = document.getElementById('sequence-input');
+            input.innerHTML = '';
+            sequenceColors.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'h-12 rounded-xl text-2xl font-bold transition-all';
+                btn.style.background = item.color;
+                btn.textContent = item.emoji;
+                btn.addEventListener('click', () => selectSequenceColor(index));
+                input.appendChild(btn);
+            });
+        }
+
+        function selectSequenceColor(colorIndex) {
+            if (isShowingSequence) return;
+            userSequence.push(colorIndex);
+            if (userSequence.length === colorSequence.length) {
+                const resultEl = document.getElementById('sequence-result');
+                if (userSequence.every((val, i) => val === colorSequence[i])) {
+                    resultEl.textContent = '🏆 Hebat!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    if (sequenceLevel < 6) sequenceLevel++;
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                    sequenceLevel = 3;
+                }
+                setTimeout(() => {
+                    document.getElementById('start-sequence').textContent = 'Main Lagi';
+                }, 1000);
+            }
+        }
+
+        document.getElementById('game9-btn').addEventListener('click', () => {
+            document.getElementById('game9-area').classList.toggle('hidden');
+        });
+        document.getElementById('start-sequence').addEventListener('click', () => startSequenceGame());
+
+        // Game 10: Sound Recognition
+        let currentSound = '';
+        const soundAnimations = {
+            drum: '🥁 Dum dum!',
+            bell: '🔔 Ting ting!',
+            guitar: '🎸 Jreng!',
+            piano: '🎹 Kling!'
+        };
+
+        function startSoundGame() {
+            const sounds = ['drum', 'bell', 'guitar', 'piano'];
+            currentSound = sounds[Math.floor(Math.random() * sounds.length)];
+            document.getElementById('sound-visual').textContent = soundAnimations[currentSound];
+            document.getElementById('sound-result').textContent = '';
+        }
+
+        document.getElementById('game10-btn').addEventListener('click', () => {
+            document.getElementById('game10-area').classList.toggle('hidden');
+            if (!document.getElementById('game10-area').classList.contains('hidden')) startSoundGame();
+        });
+
+        document.querySelectorAll('.sound-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('sound-result');
+                if (e.target.dataset.sound === currentSound) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startSoundGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 11: Dice Game
+        document.getElementById('game11-btn').addEventListener('click', () => {
+            document.getElementById('game11-area').classList.toggle('hidden');
+        });
+
+        document.getElementById('roll-dice').addEventListener('click', () => {
+            const diceEmojis = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+            const result = Math.floor(Math.random() * 6);
+            document.getElementById('dice-display').textContent = diceEmojis[result];
+            document.getElementById('dice-result').textContent = `Kamu dapat angka ${result + 1}! 🎉`;
+            document.getElementById('dice-result').style.color = '#51CF66';
+        });
+
+        // Game 12: Fruit Counting
+        let currentFruitCount = 0;
+        function startFruitGame() {
+            currentFruitCount = Math.floor(Math.random() * 6) + 1;
+            const fruits = ['🍎', '🍊', '🍌', '🍇', '🍓'];
+            const fruit = fruits[Math.floor(Math.random() * fruits.length)];
+            document.getElementById('fruit-display').textContent = fruit.repeat(currentFruitCount);
+            document.getElementById('fruit-result').textContent = '';
+        }
+
+        document.getElementById('game12-btn').addEventListener('click', () => {
+            document.getElementById('game12-area').classList.toggle('hidden');
+            if (!document.getElementById('game12-area').classList.contains('hidden')) startFruitGame();
+        });
+
+        document.querySelectorAll('.fruit-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('fruit-result');
+                if (parseInt(e.target.dataset.count) === currentFruitCount) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startFruitGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Hitung lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 13: Race
+        document.getElementById('game13-btn').addEventListener('click', () => {
+            document.getElementById('game13-area').classList.toggle('hidden');
+        });
+
+        document.getElementById('race-go').addEventListener('click', () => {
+            const car = document.getElementById('car');
+            let pos = 0;
+            const race = setInterval(() => {
+                pos += 5;
+                car.style.left = pos + '%';
+                if (pos >= 80) {
+                    clearInterval(race);
+                    document.getElementById('race-result').textContent = '🏁 Finish! Kamu menang!';
+                    document.getElementById('race-result').style.color = '#51CF66';
+                    setTimeout(() => {
+                        car.style.left = '0';
+                        document.getElementById('race-result').textContent = '';
+                    }, 2000);
+                }
+            }, 50);
+        });
+
+        // Game 14: Coloring
+        function initColoringGame() {
+            const canvas = document.getElementById('coloring-canvas');
+            canvas.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'coloring-cell w-full h-12 rounded-lg cursor-pointer border-2 border-gray-300';
+                cell.style.background = '#FFFFFF';
+                cell.addEventListener('click', () => {
+                    cell.style.background = selectedPaintColor;
+                });
+                canvas.appendChild(cell);
+            }
+        }
+
+        document.getElementById('game14-btn').addEventListener('click', () => {
+            document.getElementById('game14-area').classList.toggle('hidden');
+            if (!document.getElementById('game14-area').classList.contains('hidden')) initColoringGame();
+        });
+
+        document.querySelectorAll('.paint-color').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                selectedPaintColor = e.target.dataset.color;
+                document.querySelectorAll('.paint-color').forEach(b => b.style.border = '2px solid transparent');
+                e.target.style.border = '4px solid #000';
+            });
+        });
+
+        // Game 15: Letter Recognition
+        let currentLetter = '';
+        function startLetterGame() {
+            const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+            currentLetter = letters[Math.floor(Math.random() * letters.length)];
+            document.getElementById('letter-display').textContent = currentLetter;
+            document.getElementById('letter-result').textContent = '';
+        }
+
+        document.getElementById('game15-btn').addEventListener('click', () => {
+            document.getElementById('game15-area').classList.toggle('hidden');
+            if (!document.getElementById('game15-area').classList.contains('hidden')) startLetterGame();
+        });
+
+        document.querySelectorAll('.letter-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('letter-result');
+                if (e.target.dataset.letter === currentLetter) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startLetterGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 16: Clock Time
+        let currentTime = 1;
+        function startTimeGame() {
+            const clocks = ['🕐', '🕒', '🕕', '🕘', '🕛', '🕕'];
+            const times = [1, 3, 6, 9, 12, 6];
+            const index = Math.floor(Math.random() * clocks.length);
+            currentTime = times[index];
+            document.getElementById('clock-display').textContent = clocks[index];
+            document.getElementById('time-result').textContent = '';
+        }
+
+        document.getElementById('game16-btn').addEventListener('click', () => {
+            document.getElementById('game16-area').classList.toggle('hidden');
+            if (!document.getElementById('game16-area').classList.contains('hidden')) startTimeGame();
+        });
+
+        document.querySelectorAll('.time-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('time-result');
+                if (parseInt(e.target.dataset.time) === currentTime) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startTimeGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 17: Math Addition
+        let mathAnswer = 0;
+        function startMathGame() {
+            const num1 = Math.floor(Math.random() * 4) + 1;
+            const num2 = Math.floor(Math.random() * 4) + 1;
+            mathAnswer = num1 + num2;
+            document.getElementById('math-question').textContent = `${num1} + ${num2} = ?`;
+            document.getElementById('math-result').textContent = '';
+        }
+
+        document.getElementById('game17-btn').addEventListener('click', () => {
+            document.getElementById('game17-area').classList.toggle('hidden');
+            if (!document.getElementById('game17-area').classList.contains('hidden')) startMathGame();
+        });
+
+        document.querySelectorAll('.math-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('math-result');
+                if (parseInt(e.target.dataset.answer) === mathAnswer) {
+                    resultEl.textContent = '🏆 Pintar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    createFireworks();
+                    setTimeout(() => startMathGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 18: Emotion Recognition
+        let currentEmotion = '';
+        function startEmotionGame() {
+            const emotions = [
+                { name: 'happy', emoji: '😊' },
+                { name: 'sad', emoji: '😢' },
+                { name: 'angry', emoji: '😠' },
+                { name: 'surprised', emoji: '😲' }
+            ];
+            const selected = emotions[Math.floor(Math.random() * emotions.length)];
+            currentEmotion = selected.name;
+            document.getElementById('emotion-display').textContent = selected.emoji;
+            document.getElementById('emotion-result').textContent = '';
+        }
+
+        document.getElementById('game18-btn').addEventListener('click', () => {
+            document.getElementById('game18-area').classList.toggle('hidden');
+            if (!document.getElementById('game18-area').classList.contains('hidden')) startEmotionGame();
+        });
+
+        document.querySelectorAll('.emotion-choice').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const resultEl = document.getElementById('emotion-result');
+                if (e.target.dataset.emotion === currentEmotion) {
+                    resultEl.textContent = '🏆 Benar!';
+                    resultEl.style.color = '#51CF66';
+                    playCorrectSound();
+                    setTimeout(() => startEmotionGame(), 1500);
+                } else {
+                    resultEl.textContent = '❌ Coba lagi!';
+                    resultEl.style.color = '#FF6B6B';
+                    playWrongSound();
+                }
+            });
+        });
+
+        // Game 19: Star Catching
+        let starScore = 0;
+        let starInterval = null;
+        function startStarGame() {
+            starScore = 0;
+            document.getElementById('star-score').textContent = starScore;
+            document.getElementById('star-area').innerHTML = '';
+            if (starInterval) clearInterval(starInterval);
+            starInterval = setInterval(() => {
+                const star = document.createElement('div');
+                star.className = 'absolute text-3xl cursor-pointer';
+                star.textContent = '⭐';
+                star.style.left = Math.random() * 80 + '%';
+                star.style.top = '-40px';
+                document.getElementById('star-area').appendChild(star);
+                star.addEventListener('click', () => {
+                    starScore++;
+                    document.getElementById('star-score').textContent = starScore;
+                    star.textContent = '✨';
+                    setTimeout(() => star.remove(), 200);
+                });
+                let pos = -40;
+                const fall = setInterval(() => {
+                    pos += 4;
+                    star.style.top = pos + 'px';
+                    if (pos > 180) {
+                        clearInterval(fall);
+                        star.remove();
+                    }
+                }, 50);
+            }, 1200);
+        }
+
+        document.getElementById('game19-btn').addEventListener('click', () => {
+            document.getElementById('game19-area').classList.toggle('hidden');
+            if (!document.getElementById('game19-area').classList.contains('hidden')) {
+                startStarGame();
+            } else {
+                if (starInterval) clearInterval(starInterval);
+            }
+        });
+        document.getElementById('reset-stars').addEventListener('click', startStarGame);
+
+        // Game 20: Wheel of Fortune
+        document.getElementById('game20-btn').addEventListener('click', () => {
+            document.getElementById('game20-area').classList.toggle('hidden');
+        });
+
+        document.getElementById('spin-wheel').addEventListener('click', () => {
+            const prizes = ['🎁 Hadiah!', '⭐ Bintang!', '🎈 Balon!', '🍭 Permen!', '🎨 Pensil!', '📚 Buku!'];
+            const emojis = ['🎯', '🎪', '🎡', '🎢', '🎠'];
+            let spinCount = 0;
+            const spinInterval = setInterval(() => {
+                document.getElementById('wheel-display').textContent = emojis[spinCount % emojis.length];
+                spinCount++;
+                if (spinCount > 10) {
+                    clearInterval(spinInterval);
+                    const prize = prizes[Math.floor(Math.random() * prizes.length)];
+                    document.getElementById('wheel-result').textContent = `Kamu dapat: ${prize}`;
+                    document.getElementById('wheel-result').style.color = '#51CF66';
+                }
+            }, 200);
+        });
+
+        // Initialize SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        onConfigChange(config);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b898c8794a06d18',t:'MTc2NzUxNzI2Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
